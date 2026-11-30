@@ -70,9 +70,25 @@ $pagina = $pagina ?? 'home';
 
     <div class="footer__bottom container">
       <span class="footer__copy">© 2026 Castello Casas de Madeira. <span class="nowrap">Todos os direitos reservados.</span><?php if (legal_pronta()): ?> <a href="politica-de-privacidade">Política de privacidade</a><?php endif; ?></span>
-      <span class="footer__assina">
-        <span class="nowrap"><span aria-hidden="true">🏡</span> Não construímos casas, mas construímos sites!</span>
-        <span class="nowrap"><span aria-hidden="true">🏗️</span> Construído por: <a href="https://www.freelainhome.com.br/" target="_blank" rel="noopener">Freela In Home</a>.</span>
-      </span>
+      <!-- Assinatura Freela In Home: a casinha se monta tábua por tábua quando
+           o rodapé aparece; no hover a chaminé solta fumaça. (2026-11-30) -->
+      <a class="footer__assina assina-casa" href="https://www.freelainhome.com.br/" target="_blank" rel="noopener" aria-label="Não construímos casas, mas construímos sites! Construído por Freela In Home">
+        <svg class="assina-casa__casa" viewBox="0 0 64 52" aria-hidden="true">
+          <circle class="assina-casa__fumaca" cx="45" cy="7" r="3"/>
+          <circle class="assina-casa__fumaca assina-casa__fumaca--2" cx="45" cy="7" r="2.4"/>
+          <rect class="assina-casa__chamine" x="42" y="7" width="6" height="12" rx="1"/>
+          <rect class="assina-casa__tabua" style="--i:0" x="13" y="42" width="38" height="6" rx="1.2"/>
+          <rect class="assina-casa__tabua" style="--i:1" x="13" y="35.5" width="38" height="6" rx="1.2"/>
+          <rect class="assina-casa__tabua" style="--i:2" x="13" y="29" width="38" height="6" rx="1.2"/>
+          <rect class="assina-casa__tabua" style="--i:3" x="13" y="22.5" width="38" height="6" rx="1.2"/>
+          <rect class="assina-casa__porta" x="27.5" y="35" width="9" height="13" rx="1"/>
+          <path class="assina-casa__telhado" d="M6 24 32 5l26 19"/>
+          <path class="assina-casa__chao" d="M2 48.5h60"/>
+        </svg>
+        <span class="assina-casa__txt">
+          <i class="nowrap">Não construímos casas, mas construímos sites!</i>
+          <span class="nowrap">Construído por: <b>Freela In Home</b>.</span>
+        </span>
+      </a>
     </div>
   </footer>

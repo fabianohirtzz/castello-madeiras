@@ -678,10 +678,33 @@ body.drawer-open{overflow:hidden}
 .footer__copy{max-width:100%}
 /* folga no fim da página para o botão flutuante não cobrir a assinatura */
 .footer__bottom{padding-bottom:92px}
-.footer__assina{display:flex;flex-direction:column;gap:4px;text-align:right}
-.footer__assina a{color:rgba(255,255,255,.8);text-decoration:underline;text-underline-offset:2px}
-.footer__assina a:hover{color:#fff}
-@media(max-width:640px){.footer__assina{text-align:left}}
+.footer__bottom{align-items:center}
+/* Assinatura Freela In Home: a casinha se monta (chão → tábuas → porta → telhado)
+   quando o rodapé aparece; no hover sobe a fumaça e o nome acende no vermelho. */
+.assina-casa{display:inline-flex;align-items:center;gap:12px;padding:9px 18px 9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.6);text-decoration:none;line-height:1.35;transition:border-color .35s,background .35s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.assina-casa:hover,.assina-casa:focus-visible{border-color:rgba(241,47,55,.55);background:rgba(255,255,255,.06);transform:translateY(-2px)}
+.assina-casa__txt{display:flex;flex-direction:column;text-align:left;font-size:.8rem}
+.assina-casa__txt i{font-style:italic;font-size:.92rem;color:#fff}
+.assina-casa__txt b{font-weight:700;color:#fff;transition:color .3s}
+.assina-casa:hover .assina-casa__txt b,.assina-casa:focus-visible .assina-casa__txt b{color:var(--red-bright)}
+.assina-casa__casa{flex:none;width:46px;height:38px;overflow:visible}
+.assina-casa__chao{fill:none;stroke:rgba(255,255,255,.45);stroke-width:2;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;transition:stroke-dashoffset .5s var(--ease)}
+.assina-casa__tabua{fill:var(--wood);transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform .45s var(--ease) calc(.35s + var(--i)*.14s)}
+.assina-casa__tabua:nth-of-type(even){fill:var(--wood-deep)}
+.assina-casa__porta{fill:var(--ink);transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .35s var(--ease) 1s}
+.assina-casa__telhado{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:translateY(-14px);transition:transform .6s cubic-bezier(.34,1.56,.64,1) 1.15s,opacity .2s 1.15s}
+.assina-casa__chamine{fill:var(--red-deep);opacity:0;transition:opacity .3s 1.4s}
+.assina-casa__fumaca{fill:rgba(255,255,255,.55);opacity:0;transform-box:fill-box;transform-origin:center}
+.assina-casa.is-in .assina-casa__chao{stroke-dashoffset:0}
+.assina-casa.is-in .assina-casa__tabua{transform:scaleX(1)}
+.assina-casa.is-in .assina-casa__porta{transform:scaleY(1)}
+.assina-casa.is-in .assina-casa__telhado{opacity:1;transform:none}
+.assina-casa.is-in .assina-casa__chamine{opacity:1}
+.assina-casa:hover .assina-casa__fumaca,.assina-casa:focus-visible .assina-casa__fumaca{animation:casa-fumaca 1.8s ease-out infinite}
+.assina-casa:hover .assina-casa__fumaca--2,.assina-casa:focus-visible .assina-casa__fumaca--2{animation-delay:.9s}
+@keyframes casa-fumaca{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.9}100%{opacity:0;transform:translate(5px,-14px) scale(1.6)}}
+@media(max-width:640px){.assina-casa__txt i{font-size:.86rem}}
+@media(prefers-reduced-motion:reduce){.assina-casa *{transition:none!important;animation:none!important}.assina-casa__chao{stroke-dashoffset:0}.assina-casa__tabua{transform:none}.assina-casa__porta{transform:none}.assina-casa__telhado,.assina-casa__chamine{opacity:1;transform:none}}
 
 /* ---------- Botão flutuante (abre o formulário de orçamento) ---------- */
 .wpp-float{

@@ -86,6 +86,19 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
+  /* ---------- Assinatura Freela In Home: a casinha se monta ao aparecer ---------- */
+  var assina = document.querySelector('.assina-casa');
+  if (assina) {
+    if (reduce || !('IntersectionObserver' in window)) {
+      assina.classList.add('is-in');
+    } else {
+      var ao = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { assina.classList.add('is-in'); ao.disconnect(); }
+      }, { threshold: 0.6 });
+      ao.observe(assina);
+    }
+  }
+
   /* ---------- Hero: scrub de vídeo dirigido pelo scroll ----------
      A trilha (.hero__track) tem ~280vh; o pin fica fixo. O progresso
      do scroll através da trilha dirige video.currentTime. O título fica
