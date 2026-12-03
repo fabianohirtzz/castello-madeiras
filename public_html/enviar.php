@@ -106,15 +106,19 @@ function enviar_processar(array $post): array
         $campos['garagem'] = '';
     }
 
-    $digitos = lead_whatsapp_digitos($campos['whatsapp']);
-    if ($digitos !== null) {
-        $campos['whatsapp'] = lead_whatsapp_formatar($digitos);
+    $pais = $texto($post['ddi'] ?? '');
+    if (!array_key_exists($pais, LEAD_PAISES)) {
+        $pais = '55';
+    }
+    $whatsapp = lead_whatsapp_normalizar($campos['whatsapp'], $pais);
+    if ($whatsapp !== null) {
+        $campos['whatsapp'] = $whatsapp;
     }
     $ruins = [];
     if (mb_strlen($campos['nome']) < 2) {
         $ruins[] = 'nome';
     }
-    if ($digitos === null) {
+    if ($whatsapp === null) {
         $ruins[] = 'whatsapp';
     }
     if ($campos['busca'] === '') {

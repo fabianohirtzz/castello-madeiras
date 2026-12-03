@@ -175,7 +175,7 @@ teste('contato.php embute o formulario do contrato 6.1 e nao carrega o modal', f
     contem('<div class="contato__card reveal">', $html);
     contem('<form class="qform" id="quoteForm" method="post" action="enviar.php" novalidate>', $html);
     foreach (['nome', 'whatsapp', 'busca', 'modelo', 'cidade', 'mensagem', 'pagina', 'referrer',
-              'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'empresa', 'ts', 'csrf'] as $campo) {
+              'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'empresa', 'ts', 'csrf', 'ddi'] as $campo) {
         igual(1, substr_count($html, 'name="' . $campo . '"'), "campo $campo, uma vez");
     }
     contem('id="quoteDone"', $html);

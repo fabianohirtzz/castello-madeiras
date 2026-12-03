@@ -1189,11 +1189,28 @@
     qBusca.addEventListener('change', function () { qToggleModelo(); qBusca.classList.remove('is-error'); qBusca.removeAttribute('aria-invalid'); });
     document.getElementById('q-nome').addEventListener('input', function () { this.classList.remove('is-error'); this.removeAttribute('aria-invalid'); });
 
+    // país do WhatsApp: a caixa mostra só o código; troca a dica do campo
+    var qDdi = document.getElementById('q-ddi');
+    if (qDdi) {
+      var qDdiCod = qDdi.parentNode.querySelector('.qform__ddi-cod');
+      qDdi.addEventListener('change', function () {
+        var p = qDdi.value;
+        if (qDdiCod) qDdiCod.textContent = p === 'outro' ? '+' : '+' + p;
+        qWpp.placeholder = p === '55' ? '(48) 99999-9999' : (p === 'outro' ? 'Código do país e número' : 'Número com código de área');
+        qWpp.setAttribute('autocomplete', p === 'outro' ? 'tel' : 'tel-national');
+        var F = window.CastelloFormulario;
+        if (F && F.mascaraWhatsapp) qWpp.value = F.mascaraWhatsapp(qWpp.value, p);
+        qWpp.classList.remove('is-error');
+        qWpp.removeAttribute('aria-invalid');
+        qWpp.focus();
+      });
+    }
+
     // máscara de telefone: (48) 99999-9999
     qWpp.addEventListener('input', function () {
       var F = window.CastelloFormulario;
       if (F && F.mascaraWhatsapp) {
-        qWpp.value = F.mascaraWhatsapp(qWpp.value);
+        qWpp.value = F.mascaraWhatsapp(qWpp.value, qDdi ? qDdi.value : '55');
       } else {
         var d = qWpp.value.replace(/\D/g, '').slice(0, 11);
         var out = d;

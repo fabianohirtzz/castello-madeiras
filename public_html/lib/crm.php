@@ -62,12 +62,33 @@ function crm_token(): string
 }
 
 /**
+ * Digitos de um numero de fora do Brasil, ja com o codigo do pais, ou ''.
+ * O site grava esses numeros com + na frente (+351 912345678); os do Brasil
+ * ficam sem codigo, como (48) 99824-4494.
+ */
+function crm_whatsapp_estrangeiro(string $bruto): string
+{
+    if (!str_starts_with(trim($bruto), '+')) {
+        return '';
+    }
+    $digitos = preg_replace('/\D+/', '', $bruto) ?? '';
+    if (str_starts_with($digitos, '55') || strlen($digitos) < 8 || strlen($digitos) > 15) {
+        return '';
+    }
+    return $digitos;
+}
+
+/**
  * Telefone com DDI, para contact.whatsapp.
  *
  * E o formato que faz o botao de WhatsApp funcionar dentro do Agendor.
  */
 function crm_whatsapp_ddi(string $bruto): string
 {
+    $fora = crm_whatsapp_estrangeiro($bruto);
+    if ($fora !== '') {
+        return $fora;
+    }
     $digitos = preg_replace('/\D+/', '', $bruto) ?? '';
     $tamanho = strlen($digitos);
 
@@ -90,6 +111,11 @@ function crm_whatsapp_ddi(string $bruto): string
  */
 function crm_whatsapp_busca(string $bruto): string
 {
+    /* De fora do Brasil nao ha DDI para tirar: busca pelo numero inteiro. */
+    $fora = crm_whatsapp_estrangeiro($bruto);
+    if ($fora !== '') {
+        return $fora;
+    }
     $digitos = preg_replace('/\D+/', '', $bruto) ?? '';
 
     if ((strlen($digitos) === 12 || strlen($digitos) === 13) && str_starts_with($digitos, '55')) {

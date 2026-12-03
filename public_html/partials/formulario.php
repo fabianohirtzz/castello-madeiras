@@ -59,7 +59,18 @@ foreach ($form_opcoes_extra as $extra) {
           </div>
           <div class="qform__group">
             <label class="qform__label" for="q-whatsapp">WhatsApp <span class="req">*</span></label>
-            <input class="qform__input" type="tel" id="q-whatsapp" name="whatsapp" placeholder="(48) 99999-9999" autocomplete="tel" inputmode="tel" required />
+            <div class="qform__tel">
+              <div class="qform__ddi">
+                <span class="qform__ddi-cod" aria-hidden="true">+55</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <select id="q-ddi" name="ddi" aria-label="País do WhatsApp">
+<?php foreach (LEAD_PAISES as $codigo => $paisNome): ?>
+                  <option value="<?= e((string) $codigo) ?>"<?= (string) $codigo === '55' ? ' selected' : '' ?>><?= e($paisNome) ?><?= $codigo === 'outro' ? '' : ' (+' . e((string) $codigo) . ')' ?></option>
+<?php endforeach; ?>
+                </select>
+              </div>
+              <input class="qform__input" type="tel" id="q-whatsapp" name="whatsapp" placeholder="(48) 99999-9999" autocomplete="tel-national" inputmode="tel" required />
+            </div>
           </div>
         </div>
 

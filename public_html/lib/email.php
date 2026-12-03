@@ -94,7 +94,8 @@ function email_corpo_lead(array $lead, array $resultado_crm): string
 
     $digitos = preg_replace('/\D+/', '', (string) ($lead['whatsapp'] ?? '')) ?? '';
     if (strlen($digitos) >= 10) {
-        $numero = strlen($digitos) <= 11 ? '55' . $digitos : $digitos;
+        $estrangeiro = str_starts_with(trim((string) ($lead['whatsapp'] ?? '')), '+');
+        $numero = (!$estrangeiro && strlen($digitos) <= 11) ? '55' . $digitos : $digitos;
         $linhas[] = '';
         $linhas[] = 'Responder no WhatsApp: https://wa.me/' . $numero;
     }

@@ -150,6 +150,30 @@ teste('whatsappDigitos aceita celular brasileiro e recusa digitacao errada', fun
   assert.equal(api.whatsappDigitos('(48) 9982-444'), null, 'curto');
 });
 
+teste('whatsappNormalizar segue o pais escolhido', function () {
+  assert.equal(api.whatsappNormalizar('(48) 99824-4494', '55'), '(48) 99824-4494');
+  assert.equal(api.whatsappNormalizar('(48) 99824-4494'), '(48) 99824-4494', 'sem pais vale Brasil');
+  assert.equal(api.whatsappNormalizar('912 345 678', '351'), '+351 912345678');
+  assert.equal(api.whatsappNormalizar('351912345678', '351'), '+351 912345678', 'codigo repetido sai');
+  assert.equal(api.whatsappNormalizar('07911 123456', '44'), '+44 7911123456', 'o 0 local sai');
+  assert.equal(api.whatsappNormalizar('+44 7911 123456', 'outro'), '+447911123456');
+  assert.equal(api.whatsappNormalizar('005541999737123', 'outro'), '(41) 99973-7123', 'outro com 55 vira Brasil');
+  assert.equal(api.whatsappNormalizar('123', '351'), null);
+  assert.equal(api.whatsappNormalizar('912345678', 'zz'), null);
+});
+
+teste('mascaraWhatsapp fora do Brasil deixa numeros e espacos', function () {
+  assert.equal(api.mascaraWhatsapp('912 345-678', '351'), '912 345678');
+  assert.equal(api.mascaraWhatsapp('+44 7911', 'outro'), '+44 7911');
+});
+
+teste('validar e a mensagem seguem o pais', function () {
+  assert.deepEqual(api.validar({ nome: 'Joao', whatsapp: '912 345 678', ddi: '351', busca: 'x' }), []);
+  assert.deepEqual(api.validar({ nome: 'Joao', whatsapp: '(55) 41999-7371', ddi: '55', busca: 'x' }), ['whatsapp']);
+  assert.match(api.mensagemDeErro(['whatsapp'], '351'), /código de área/);
+  assert.match(api.mensagemDeErro(['whatsapp'], '55'), /começando com 9/);
+});
+
 teste('validar acusa busca vazia', function () {
   assert.deepEqual(api.validar({ nome: 'Fabiano', whatsapp: '48998244494', busca: '' }), ['busca']);
 });

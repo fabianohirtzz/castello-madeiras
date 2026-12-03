@@ -95,9 +95,38 @@
     return d;
   };
 
+  var PAISES = '54 598 595 56 591 51 57 1 351 34 39 49 33 44 41 31 81'.split(' ');
+
+  /* WhatsApp como o servidor grava, ou null. Mesma regra de
+     lead_whatsapp_normalizar(), no lib/leads.php. */
+  api.whatsappNormalizar = function (valor, pais) {
+    pais = pais || '55';
+    var d;
+    if (pais === '55') {
+      d = api.whatsappDigitos(valor);
+      return d === null ? null : api.mascaraWhatsapp(d);
+    }
+    d = String(valor == null ? '' : valor).replace(/\D/g, '');
+    if (pais === 'outro') {
+      if (d.slice(0, 2) === '00') d = d.slice(2);
+      if (d.slice(0, 2) === '55') return api.whatsappNormalizar(d, '55');
+      return (d.length < 8 || d.length > 15) ? null : '+' + d;
+    }
+    if (PAISES.indexOf(pais) < 0) return null;
+    if (d.indexOf(pais) === 0 && d.length > pais.length + 7) d = d.slice(pais.length);
+    if (pais !== '39') d = d.replace(/^0+/, '');
+    var total = pais.length + d.length;
+    if (d.length < 6 || total < 8 || total > 15 || /^(\d)\1+$/.test(d)) return null;
+    return '+' + pais + ' ' + d;
+  };
+
   /* Mascara do campo: (48) 99824-4494. Quem digita o 55 do pais na frente
      ganha ate 13 digitos; passou de 11 comecando com 55, o 55 sai. */
-  api.mascaraWhatsapp = function (valor) {
+  api.mascaraWhatsapp = function (valor, pais) {
+    if (pais && pais !== '55') {
+      /* fora do Brasil: numeros e espacos, como a pessoa estiver acostumada */
+      return String(valor == null ? '' : valor).replace(/[^\d +]/g, '').replace(/(?!^)\+/g, '').slice(0, 22);
+    }
     var d = String(valor == null ? '' : valor).replace(/\D/g, '').slice(0, 13);
     if (d.length > 11 && d.slice(0, 2) === '55') d = d.slice(2);
     d = d.slice(0, 11);
@@ -111,16 +140,20 @@
   api.validar = function (dados) {
     var ruins = [];
     var nome = String((dados && dados.nome) || '').trim();
-    var digitos = String((dados && dados.whatsapp) || '').replace(/\D/g, '');
     var busca = String((dados && dados.busca) || '').trim();
     if (nome.length < 2) ruins.push('nome');
-    if (api.whatsappDigitos(digitos) === null) ruins.push('whatsapp');
+    if (api.whatsappNormalizar((dados && dados.whatsapp) || '', dados && dados.ddi) === null) ruins.push('whatsapp');
     if (!busca) ruins.push('busca');
     return ruins;
   };
 
-  api.mensagemDeErro = function (campos) {
+  api.mensagemDeErro = function (campos, pais) {
     var lista = campos || [];
+    if (lista.indexOf('nome') < 0 && lista.indexOf('whatsapp') >= 0 && pais && pais !== '55') {
+      return pais === 'outro'
+        ? 'Confira o seu WhatsApp: código do país e número, só com algarismos.'
+        : 'Confira o seu WhatsApp: número com o código de área, sem o código do país.';
+    }
     if (lista.indexOf('nome') >= 0) return 'Preencha seu nome.';
     if (lista.indexOf('whatsapp') >= 0) return 'Confira o seu WhatsApp: DDD com 2 números e celular com 9 números, começando com 9.';
     if (lista.indexOf('busca') >= 0) return 'Escolha o que você busca.';
@@ -130,6 +163,7 @@
   api.resumoWhatsapp = function (dados) {
     return ROTULOS.map(function (par) {
       var valor = String((dados && dados[par[0]]) || '').trim();
+      if (par[0] === 'whatsapp' && valor) valor = api.whatsappNormalizar(valor, dados.ddi) || valor;
       return valor ? par[1] + ': ' + valor : null;
     }).filter(Boolean).join('\n');
   };
@@ -301,6 +335,7 @@
     ROTULOS.forEach(function (par) {
       saida[par[0]] = (fd.get(par[0]) || '').toString();
     });
+    saida.ddi = (fd.get('ddi') || '55').toString();
     return saida;
   }
 
@@ -341,7 +376,7 @@
           restaurar(rotulo);
           limparErros();
           marcarErros(r.dados.campos || []);
-          dizer(api.mensagemDeErro(r.dados.campos || []));
+          dizer(api.mensagemDeErro(r.dados.campos || [], dados.ddi));
           return;
         }
         if (r.http === 419) {
@@ -372,7 +407,7 @@
     var ruins = api.validar(dados);
     if (ruins.length) {
       marcarErros(ruins);
-      dizer(api.mensagemDeErro(ruins));
+      dizer(api.mensagemDeErro(ruins, dados.ddi));
       return;
     }
 

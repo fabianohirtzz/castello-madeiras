@@ -37,7 +37,7 @@ require_once __DIR__ . '/lib/conteudo.php';
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css?v=49" />
+  <link rel="stylesheet" href="css/style.css?v=50" />
   <?= schema_pagina('portfolio') ?>
 <?php include __DIR__ . '/partials/medicao.php'; ?>
 </head>
@@ -122,7 +122,7 @@ require_once __DIR__ . '/lib/conteudo.php';
 
 <?php include __DIR__ . '/partials/modal.php'; ?>
 
-  <script src="js/main.js?v=27"></script>
-  <script src="js/formulario.js?v=7" defer></script>
+  <script src="js/main.js?v=28"></script>
+  <script src="js/formulario.js?v=8" defer></script>
 </body>
 </html>

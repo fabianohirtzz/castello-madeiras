@@ -885,10 +885,26 @@ teste('csrf invalido devolve 419 e campos ruins devolvem 422', function (): void
     }
     igual($antes, contar_leads(), 'whatsapp errado: nao gravou lead');
 
+    $r = enviar_processar(post_valido(['whatsapp' => '912 345 678', 'ddi' => '351']));
+    $id = (int) ($r['corpo']['id'] ?? 0);
+    verdade($id > 0, 'Portugal passa: ' . json_encode($r['corpo']));
+    igual('+351 912345678', (string) db()->query('SELECT whatsapp FROM leads WHERE id = ' . $id)->fetchColumn(), 'estrangeiro grava com o codigo do pais');
+    igual(['whatsapp'], enviar_processar(post_valido(['whatsapp' => '123', 'ddi' => '351']))['corpo']['campos'] ?? null, 'estrangeiro curto');
+    igual(['whatsapp'], enviar_processar(post_valido(['whatsapp' => '(55) 41999-7371', 'ddi' => 'xx']))['corpo']['campos'] ?? null, 'pais inventado vale como Brasil');
+
     $r = enviar_processar(post_valido(['whatsapp' => '+55 41 99973-7123']));
     $id = (int) ($r['corpo']['id'] ?? 0);
     verdade($id > 0, 'com o 55 do pais passa: ' . json_encode($r['corpo']));
     igual('(41) 99973-7123', (string) db()->query('SELECT whatsapp FROM leads WHERE id = ' . $id)->fetchColumn(), 'grava sem o 55, no formato do site');
+});
+
+teste('numero de fora do Brasil vai ao CRM com o codigo do pais', function (): void {
+    igual('351912345678', crm_whatsapp_ddi('+351 912345678'));
+    igual('351912345678', crm_whatsapp_busca('+351 912345678'), 'sem DDI brasileiro para tirar, busca pelo inteiro');
+    igual('13055550123', crm_whatsapp_ddi('+1 3055550123'));
+    igual('5548998244494', crm_whatsapp_ddi('(48) 99824-4494'), 'o Brasil segue igual');
+    igual('48998244494', crm_whatsapp_busca('(48) 99824-4494'));
+    igual('', crm_whatsapp_estrangeiro('+55 48 99824-4494'), '+55 nao e estrangeiro');
 });
 
 teste('com o CRM ligado o visitante nunca ve falha de integracao', function (): void {

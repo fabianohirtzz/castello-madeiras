@@ -68,6 +68,78 @@ function lead_whatsapp_formatar(string $digitos): string
     return '(' . substr($digitos, 0, 2) . ') ' . substr($digitos, 2, 5) . '-' . substr($digitos, 7);
 }
 
+/**
+ * Paises do seletor ao lado do WhatsApp, codigo => nome. O Brasil e o padrao;
+ * "outro" deixa a pessoa digitar o numero ja com o codigo do pais.
+ */
+const LEAD_PAISES = [
+    '55' => 'Brasil',
+    '54' => 'Argentina',
+    '598' => 'Uruguai',
+    '595' => 'Paraguai',
+    '56' => 'Chile',
+    '591' => 'Bolívia',
+    '51' => 'Peru',
+    '57' => 'Colômbia',
+    '1' => 'Estados Unidos e Canadá',
+    '351' => 'Portugal',
+    '34' => 'Espanha',
+    '39' => 'Itália',
+    '49' => 'Alemanha',
+    '33' => 'França',
+    '44' => 'Reino Unido',
+    '41' => 'Suíça',
+    '31' => 'Holanda',
+    '81' => 'Japão',
+    'outro' => 'Outro país',
+];
+
+/**
+ * WhatsApp como vai para o banco, o e-mail e o CRM, ou null quando nao pode
+ * ser um numero valido. Brasil: (41) 99973-7123, pela regra de
+ * lead_whatsapp_digitos(). Fora: +351 912345678, de 8 a 15 digitos no total
+ * (o maximo do padrao internacional). Mesma regra de
+ * CastelloFormulario.whatsappNormalizar, no js/formulario.js.
+ */
+function lead_whatsapp_normalizar(string $bruto, string $pais = '55'): ?string
+{
+    if ($pais === '' || $pais === '55') {
+        $d = lead_whatsapp_digitos($bruto);
+        return $d === null ? null : lead_whatsapp_formatar($d);
+    }
+
+    $d = preg_replace('/\D+/', '', $bruto) ?? '';
+    if ($pais === 'outro') {
+        if (str_starts_with($d, '00')) {
+            $d = substr($d, 2);
+        }
+        if (str_starts_with($d, '55')) {
+            return lead_whatsapp_normalizar($d, '55');
+        }
+        if (strlen($d) < 8 || strlen($d) > 15) {
+            return null;
+        }
+        return '+' . $d;
+    }
+
+    if (!array_key_exists($pais, LEAD_PAISES)) {
+        return null;
+    }
+    /* quem digita o codigo do pais de novo, ou o 0 de discagem local */
+    if (str_starts_with($d, $pais) && strlen($d) > strlen($pais) + 7) {
+        $d = substr($d, strlen($pais));
+    }
+    if ($pais !== '39' && str_starts_with($d, '0')) {
+        $d = ltrim($d, '0');
+    }
+    $total = strlen($pais) + strlen($d);
+    if (strlen($d) < 6 || $total < 8 || $total > 15 || preg_match('/^(\d)\1+$/', $d)) {
+        return null;
+    }
+
+    return '+' . $pais . ' ' . $d;
+}
+
 /** Depois de 5 tentativas malsucedidas o lead para de ser reenviado. */
 const LEAD_TENTATIVAS_MAX = 5;
 
