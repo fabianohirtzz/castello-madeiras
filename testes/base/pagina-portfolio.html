@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css?v=48" />
+  <link rel="stylesheet" href="css/style.css?v=49" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"GeneralContractor","@id":"https://castellomadeiras.com.br/#empresa","name":"Castello Casas de Madeira","alternateName":"Castello Madeiras","url":"https://castellomadeiras.com.br/","logo":"https://castellomadeiras.com.br/images/logo-horizontal-colorido.png","image":"https://castellomadeiras.com.br/images/og-home.jpg","description":"Construtora de casas de madeira em Tubarão, Santa Catarina, desde 2014. Casa Pronta, completa em 90 a 120 dias, e Castello Flex, montada, coberta e fechada em 45 dias.","telephone":"+55-48-99824-4494","foundingDate":"2014","address":{"@type":"PostalAddress","streetAddress":"Av. Severiano Albino Corrêa, 729, São João Margem Direita","addressLocality":"Tubarão","addressRegion":"SC","postalCode":"88702-700","addressCountry":"BR"},"geo":{"@type":"GeoCoordinates","latitude":-28.4831792,"longitude":-49.0363265},"hasMap":"https://maps.google.com/?cid=12879021834196049302","areaServed":{"@type":"State","name":"Santa Catarina"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"12:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"13:30","closes":"18:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:30","closes":"12:00"}],"sameAs":["https://www.instagram.com/castellocasasdemadeira/","https://www.facebook.com/castellomadeiras","https://maps.google.com/?cid=12879021834196049302"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://castellomadeiras.com.br/"},{"@type":"ListItem","position":2,"name":"Portfólio","item":"https://castellomadeiras.com.br/portfolio"}]}]}</script><meta name="google-site-verification" content="cZdOXeHcUlHkH_l2egbT9nHjNCqCuAV8679TWxQH0w0" />
 </head>
 <body>
@@ -351,10 +351,26 @@
 
     <div class="footer__bottom container">
       <span class="footer__copy">© 2026 Castello Casas de Madeira. <span class="nowrap">Todos os direitos reservados.</span> <a href="politica-de-privacidade">Política de privacidade</a></span>
-      <span class="footer__assina">
-        <span class="nowrap"><span aria-hidden="true">🏡</span> Não construímos casas, mas construímos sites!</span>
-        <span class="nowrap"><span aria-hidden="true">🏗️</span> Construído por: <a href="https://www.freelainhome.com.br/" target="_blank" rel="noopener">Freela In Home</a>.</span>
-      </span>
+      <!-- Assinatura Freela In Home: a casinha se monta tábua por tábua quando
+           o rodapé aparece; no hover a chaminé solta fumaça. (2026-11-30) -->
+      <a class="footer__assina assina-casa" href="https://www.freelainhome.com.br/" target="_blank" rel="noopener" aria-label="Não construímos casas, mas construímos sites! Construído por Freela In Home">
+        <svg class="assina-casa__casa" viewBox="0 0 64 52" aria-hidden="true">
+          <circle class="assina-casa__fumaca" cx="45" cy="7" r="3"/>
+          <circle class="assina-casa__fumaca assina-casa__fumaca--2" cx="45" cy="7" r="2.4"/>
+          <rect class="assina-casa__chamine" x="42" y="7" width="6" height="12" rx="1"/>
+          <rect class="assina-casa__tabua" style="--i:0" x="13" y="42" width="38" height="6" rx="1.2"/>
+          <rect class="assina-casa__tabua" style="--i:1" x="13" y="35.5" width="38" height="6" rx="1.2"/>
+          <rect class="assina-casa__tabua" style="--i:2" x="13" y="29" width="38" height="6" rx="1.2"/>
+          <rect class="assina-casa__tabua" style="--i:3" x="13" y="22.5" width="38" height="6" rx="1.2"/>
+          <rect class="assina-casa__porta" x="27.5" y="35" width="9" height="13" rx="1"/>
+          <path class="assina-casa__telhado" d="M6 24 32 5l26 19"/>
+          <path class="assina-casa__chao" d="M2 48.5h60"/>
+        </svg>
+        <span class="assina-casa__txt">
+          <i class="nowrap">Não construímos casas, mas construímos sites!</i>
+          <span class="nowrap">Construído por: <b>Freela In Home</b>.</span>
+        </span>
+      </a>
     </div>
   </footer>
 
@@ -536,7 +552,7 @@
     <span class="wpp-float__label">Pedir orçamento</span>
   </button>
 
-  <script src="js/main.js?v=25"></script>
-  <script src="js/formulario.js?v=6" defer></script>
+  <script src="js/main.js?v=27"></script>
+  <script src="js/formulario.js?v=7" defer></script>
 </body>
 </html>

@@ -83,9 +83,24 @@
     return fim;
   };
 
-  /* Mesma mascara que o js/main.js aplica hoje: (48) 99824-4494. */
+  var DDDS = '11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'.split(' ');
+
+  /* Celular em 11 digitos, ou null. Mesma regra de lead_whatsapp_digitos(),
+     no lib/leads.php: DDD que existe, comeca com 9, sem o 55 do pais. */
+  api.whatsappDigitos = function (valor) {
+    var d = String(valor == null ? '' : valor).replace(/\D/g, '');
+    if ((d.length === 12 || d.length === 13) && d.slice(0, 2) === '55') d = d.slice(2);
+    if (d.length !== 11 || DDDS.indexOf(d.slice(0, 2)) < 0 || d.charAt(2) !== '9') return null;
+    if (/^\d\d(\d)\1+$/.test(d)) return null;
+    return d;
+  };
+
+  /* Mascara do campo: (48) 99824-4494. Quem digita o 55 do pais na frente
+     ganha ate 13 digitos; passou de 11 comecando com 55, o 55 sai. */
   api.mascaraWhatsapp = function (valor) {
-    var d = String(valor == null ? '' : valor).replace(/\D/g, '').slice(0, 11);
+    var d = String(valor == null ? '' : valor).replace(/\D/g, '').slice(0, 13);
+    if (d.length > 11 && d.slice(0, 2) === '55') d = d.slice(2);
+    d = d.slice(0, 11);
     if (d.length <= 2) return d;
     if (d.length <= 7) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
     var corte = d.length > 10 ? 7 : 6;
@@ -99,7 +114,7 @@
     var digitos = String((dados && dados.whatsapp) || '').replace(/\D/g, '');
     var busca = String((dados && dados.busca) || '').trim();
     if (nome.length < 2) ruins.push('nome');
-    if (digitos.length < 10 || digitos.length > 13) ruins.push('whatsapp');
+    if (api.whatsappDigitos(digitos) === null) ruins.push('whatsapp');
     if (!busca) ruins.push('busca');
     return ruins;
   };
@@ -107,7 +122,7 @@
   api.mensagemDeErro = function (campos) {
     var lista = campos || [];
     if (lista.indexOf('nome') >= 0) return 'Preencha seu nome.';
-    if (lista.indexOf('whatsapp') >= 0) return 'Informe um WhatsApp com DDD.';
+    if (lista.indexOf('whatsapp') >= 0) return 'Confira o seu WhatsApp: DDD com 2 números e celular com 9 números, começando com 9.';
     if (lista.indexOf('busca') >= 0) return 'Escolha o que você busca.';
     return 'Confira os campos e tente de novo.';
   };

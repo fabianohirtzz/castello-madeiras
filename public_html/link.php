@@ -152,7 +152,7 @@ $seta = '<svg class="lk-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9
 
 <?php $pagina = 'link'; include __DIR__ . '/partials/modal.php'; ?>
 
-  <script src="js/main.js?v=26"></script>
-  <script src="js/formulario.js?v=6" defer></script>
+  <script src="js/main.js?v=27"></script>
+  <script src="js/formulario.js?v=7" defer></script>
 </body>
 </html>

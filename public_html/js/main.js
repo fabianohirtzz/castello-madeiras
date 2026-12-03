@@ -1191,11 +1191,16 @@
 
     // máscara de telefone: (48) 99999-9999
     qWpp.addEventListener('input', function () {
-      var d = qWpp.value.replace(/\D/g, '').slice(0, 11);
-      var out = d;
-      if (d.length > 2) out = '(' + d.slice(0, 2) + ') ' + d.slice(2);
-      if (d.length > 7) out = '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length > 10 ? 7 : 6) + '-' + d.slice(d.length > 10 ? 7 : 6);
-      qWpp.value = out;
+      var F = window.CastelloFormulario;
+      if (F && F.mascaraWhatsapp) {
+        qWpp.value = F.mascaraWhatsapp(qWpp.value);
+      } else {
+        var d = qWpp.value.replace(/\D/g, '').slice(0, 11);
+        var out = d;
+        if (d.length > 2) out = '(' + d.slice(0, 2) + ') ' + d.slice(2);
+        if (d.length > 7) out = '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length > 10 ? 7 : 6) + '-' + d.slice(d.length > 10 ? 7 : 6);
+        qWpp.value = out;
+      }
       qWpp.classList.remove('is-error');
       qWpp.removeAttribute('aria-invalid');
     });

@@ -106,12 +106,15 @@ function enviar_processar(array $post): array
         $campos['garagem'] = '';
     }
 
-    $digitos = preg_replace('/\D+/', '', $campos['whatsapp']) ?? '';
+    $digitos = lead_whatsapp_digitos($campos['whatsapp']);
+    if ($digitos !== null) {
+        $campos['whatsapp'] = lead_whatsapp_formatar($digitos);
+    }
     $ruins = [];
     if (mb_strlen($campos['nome']) < 2) {
         $ruins[] = 'nome';
     }
-    if (strlen($digitos) < 10 || strlen($digitos) > 13) {
+    if ($digitos === null) {
         $ruins[] = 'whatsapp';
     }
     if ($campos['busca'] === '') {

@@ -120,6 +120,13 @@ teste('mascaraWhatsapp corta o que passa de 11 digitos', function () {
   assert.equal(api.mascaraWhatsapp('489982444949999'), '(48) 99824-4494');
 });
 
+teste('mascaraWhatsapp tira o 55 do pais digitado na frente', function () {
+  assert.equal(api.mascaraWhatsapp('55419997371'), '(55) 41999-7371', 'ate 11 ainda pode ser DDD 55');
+  assert.equal(api.mascaraWhatsapp('554199973712'), '(41) 9997-3712');
+  assert.equal(api.mascaraWhatsapp('5541999737123'), '(41) 99973-7123');
+  assert.equal(api.mascaraWhatsapp('+55 (41) 99973-7123'), '(41) 99973-7123');
+});
+
 teste('validar aceita lead completo', function () {
   assert.deepEqual(api.validar({ nome: 'Fabiano Hirtz', whatsapp: '(48) 99824-4494', busca: 'Modelo pronto do catalogo' }), []);
 });
@@ -130,6 +137,17 @@ teste('validar acusa nome vazio', function () {
 
 teste('validar acusa whatsapp com menos de 10 digitos', function () {
   assert.deepEqual(api.validar({ nome: 'Fabiano', whatsapp: '(48) 9982', busca: 'Ainda pesquisando' }), ['whatsapp']);
+});
+
+teste('whatsappDigitos aceita celular brasileiro e recusa digitacao errada', function () {
+  assert.equal(api.whatsappDigitos('(48) 99824-4494'), '48998244494');
+  assert.equal(api.whatsappDigitos('+55 41 99973-7123'), '41999737123', 'sem o 55');
+  assert.equal(api.whatsappDigitos('(55) 41999-7371'), null, 'o caso real: 55 no lugar do DDD');
+  assert.equal(api.whatsappDigitos('(48) 3632-8743'), null, 'fixo nao e WhatsApp');
+  assert.equal(api.whatsappDigitos('(48) 89824-4494'), null, 'celular comeca com 9');
+  assert.equal(api.whatsappDigitos('(20) 99824-4494'), null, 'DDD 20 nao existe');
+  assert.equal(api.whatsappDigitos('(48) 99999-9999'), null, 'digito repetido');
+  assert.equal(api.whatsappDigitos('(48) 9982-444'), null, 'curto');
 });
 
 teste('validar acusa busca vazia', function () {

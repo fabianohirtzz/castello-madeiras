@@ -36,6 +36,38 @@ const LEAD_CAMPOS = [
 const FORM_METRAGENS = ['De 36 a 60 m²', 'De 60 a 80 m²', 'Acima de 80 m²'];
 const FORM_GARAGENS  = ['Com garagem', 'Sem garagem'];
 
+/** DDDs que existem no Brasil (Anatel). */
+const LEAD_DDDS = ['11', '12', '13', '14', '15', '16', '17', '18', '19', '21', '22', '24', '27', '28', '31', '32', '33', '34', '35', '37', '38', '41', '42', '43', '44', '45', '46', '47', '48', '49', '51', '53', '54', '55', '61', '62', '63', '64', '65', '66', '67', '68', '69', '71', '73', '74', '75', '77', '79', '81', '82', '83', '84', '85', '86', '87', '88', '89', '91', '92', '93', '94', '95', '96', '97', '98', '99'];
+
+/**
+ * Celular do formulario em 11 digitos, ou null quando nao pode ser um
+ * WhatsApp brasileiro: DDD que nao existe, numero que nao comeca com 9,
+ * tamanho errado ou digito repetido. O 55 do pais na frente e retirado.
+ * Nao confirma que o numero existe: so pega o que foi digitado errado.
+ * Mesma regra de CastelloFormulario.whatsappDigitos, no js/formulario.js.
+ */
+function lead_whatsapp_digitos(string $bruto): ?string
+{
+    $d = preg_replace('/\D+/', '', $bruto) ?? '';
+    if ((strlen($d) === 12 || strlen($d) === 13) && str_starts_with($d, '55')) {
+        $d = substr($d, 2);
+    }
+    if (strlen($d) !== 11 || !in_array(substr($d, 0, 2), LEAD_DDDS, true) || $d[2] !== '9') {
+        return null;
+    }
+    if (preg_match('/^\d\d(\d)\1+$/', $d)) {
+        return null;
+    }
+
+    return $d;
+}
+
+/** 11 digitos no formato do site: (48) 99824-4494. */
+function lead_whatsapp_formatar(string $digitos): string
+{
+    return '(' . substr($digitos, 0, 2) . ') ' . substr($digitos, 2, 5) . '-' . substr($digitos, 7);
+}
+
 /** Depois de 5 tentativas malsucedidas o lead para de ser reenviado. */
 const LEAD_TENTATIVAS_MAX = 5;
 

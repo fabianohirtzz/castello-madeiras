@@ -204,7 +204,7 @@ $prazo_pronta = bloco('pronta_prazo', '90 a 120 dias');
 
 <?php include __DIR__ . '/partials/modal.php'; ?>
 
-  <script src="js/main.js?v=26"></script>
-  <script src="js/formulario.js?v=6" defer></script>
+  <script src="js/main.js?v=27"></script>
+  <script src="js/formulario.js?v=7" defer></script>
 </body>
 </html>

@@ -878,8 +878,17 @@ teste('csrf invalido devolve 419 e campos ruins devolvem 422', function (): void
     igual(['whatsapp'], $r['corpo']['campos'] ?? null);
     igual($antes, contar_leads(), 'whatsapp curto: nao gravou lead');
 
-    $r = enviar_processar(post_valido(['whatsapp' => '(48) 3632-8743']));
-    verdade((int) ($r['corpo']['id'] ?? 0) > 0, 'whatsapp de 10 digitos passa: ' . json_encode($r['corpo']));
+    foreach (['(48) 3632-8743' => 'fixo nao e WhatsApp', '(55) 41999-7371' => 'o caso real: 55 no lugar do DDD',
+              '(20) 99824-4494' => 'DDD que nao existe', '(48) 99999-9999' => 'digito repetido'] as $numero => $motivo) {
+        $r = enviar_processar(post_valido(['whatsapp' => $numero]));
+        igual(['whatsapp'], $r['corpo']['campos'] ?? null, $motivo);
+    }
+    igual($antes, contar_leads(), 'whatsapp errado: nao gravou lead');
+
+    $r = enviar_processar(post_valido(['whatsapp' => '+55 41 99973-7123']));
+    $id = (int) ($r['corpo']['id'] ?? 0);
+    verdade($id > 0, 'com o 55 do pais passa: ' . json_encode($r['corpo']));
+    igual('(41) 99973-7123', (string) db()->query('SELECT whatsapp FROM leads WHERE id = ' . $id)->fetchColumn(), 'grava sem o 55, no formato do site');
 });
 
 teste('com o CRM ligado o visitante nunca ve falha de integracao', function (): void {
